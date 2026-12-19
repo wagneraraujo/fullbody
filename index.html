@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Full Body Casa — Treino &amp; Boxe</title>
+  <meta name="description" content="PWA offline para acompanhar seu treino Full Body em casa com barra reta, barra W, prancha de flexão, roda abdominal e saco de pancadas." />
+  <meta name="theme-color" content="#060404" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FullBody" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M2 12h20M6 7v10M18 7v10M4 9v6M20 9v6"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">FULL BODY <span>CASA</span></h1>
+            <p class="brand-subtitle">
+              <span id="conn-dot" class="status-dot" aria-hidden="true"></span>
+              <span id="conn-label">Offline pronto • Treino A / B / Boxe</span>
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-wake" class="icon-btn" type="button" aria-label="Manter tela ligada" aria-pressed="false" title="Manter tela ligada">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+          <button id="btn-sound" class="icon-btn active" type="button" aria-label="Som dos cronômetros" aria-pressed="true" title="Som ligado">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button id="btn-install" class="install-pill" type="button" aria-label="Instalar aplicativo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+            <span>Instalar</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="progress-wrap" class="progress-wrap">
+        <div class="progress-meta">
+          <span class="progress-label">
+            <span>Progresso</span>
+            <span id="session-clock" class="session-clock tabular hidden" title="Tempo da sessão">⏱ 00:00</span>
+          </span>
+          <span id="progress-value" class="progress-value tabular">0% (0/0)</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="app-main">
+    <!-- Timer Card -->
+    <section id="timer-card" class="timer-card" aria-label="Cronômetro rápido">
+      <div class="timer-head">
+        <span class="timer-title">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Cronômetro</span>
+        </span>
+        <div class="segmented" role="tablist" aria-label="Modo do cronômetro">
+          <button id="mode-rest-btn" class="seg-btn active" type="button" role="tab" aria-selected="true">Descanso</button>
+          <button id="mode-boxing-btn" class="seg-btn" type="button" role="tab" aria-selected="false">Rounds Boxe</button>
+        </div>
+      </div>
+
+      <!-- Rest Mode -->
+      <div id="timer-rest-view">
+        <div class="timer-body">
+          <div class="timer-readout-wrap">
+            <div id="rest-display" class="timer-readout tabular">01:00</div>
+            <div id="rest-status" class="timer-sub">Toque em um tempo ou marque uma série</div>
+          </div>
+          <div class="timer-actions">
+            <button id="rest-toggle-btn" class="btn btn-primary" type="button">Iniciar</button>
+            <button id="rest-reset-btn" class="btn btn-secondary" type="button" aria-label="Zerar descanso" title="Zerar">↺</button>
+          </div>
+        </div>
+        <div class="timer-presets" aria-label="Tempos de descanso">
+          <button class="preset-btn" type="button" data-rest="30">30s</button>
+          <button class="preset-btn" type="button" data-rest="45">45s</button>
+          <button class="preset-btn active" type="button" data-rest="60">60s</button>
+          <button class="preset-btn" type="button" data-rest="90">90s</button>
+          <button class="preset-btn" type="button" data-rest="120">2min</button>
+        </div>
+        <div class="timer-bar"><div id="rest-bar-fill" class="timer-bar-fill"></div></div>
+      </div>
+
+      <!-- Boxing Rounds Mode -->
+      <div id="timer-boxing-view" class="hidden">
+        <div class="timer-body">
+          <div class="timer-readout-wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="boxing-display" class="timer-readout tabular">02:00</span>
+              <span id="boxing-phase-badge" class="phase-badge">Round 1/4</span>
+            </div>
+            <div id="boxing-phase-text" class="timer-sub">Pronto para começar no saco de pancadas</div>
+          </div>
+          <div class="timer-actions">
+            <button id="boxing-toggle-btn" class="btn btn-primary" type="button">Iniciar</button>
+            <button id="boxing-reset-btn" class="btn btn-secondary" type="button" aria-label="Reiniciar rounds" title="Reiniciar">↺</button>
+          </div>
+        </div>
+        <div class="boxing-config">
+          <div class="cfg-field">
+            <label for="cfg-rounds">Rounds</label>
+            <select id="cfg-rounds">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-work">Luta</label>
+            <select id="cfg-work">
+              <option value="60">1 min</option>
+              <option value="90">1m30</option>
+              <option value="120" selected>2 min</option>
+              <option value="180">3 min</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-rest">Descanso</label>
+            <select id="cfg-rest">
+              <option value="30">30s</option>
+              <option value="45">45s</option>
+              <option value="60" selected>1 min</option>
+            </select>
+          </div>
+        </div>
+        <div class="timer-bar"><div id="boxing-bar-fill" class="timer-bar-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div id="tab-a" class="tab-panel stack"></div>
+    <div id="tab-b" class="tab-panel stack hidden"></div>
+    <div id="tab-cardio" class="tab-panel stack hidden"></div>
+    <div id="tab-history" class="tab-panel stack hidden"></div>
+  </main>
+
+  <!-- Floating compact active timer pill -->
+  <button id="floating-timer" class="floating-timer" type="button" aria-label="Voltar ao cronômetro">
+    <span class="pulse-dot" style="background:var(--accent-bright);"></span>
+    <span id="floating-timer-label" class="floating-timer-label">Descanso</span>
+    <span id="floating-timer-time" class="floating-timer-time tabular">01:00</span>
+  </button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <div class="nav-inner">
+      <button class="nav-btn active" type="button" data-tab="a" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 7v10M18 7v10M2 12h20"/>
+        </svg>
+        <span>Treino A</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="b">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        <span>Treino B</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="cardio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <span>Boxe</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 3"/>
+        </svg>
+        <span>Histórico</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-text">Pronto</span>
+  </div>
+
+  <!-- Service Worker update banner -->
+  <div id="update-banner" class="update-banner hidden" role="alert">
+    <span>Nova versão disponível</span>
+    <button id="btn-sw-update" class="btn btn-primary" style="height:32px;padding:0 12px;font-size:11.5px;" type="button">Atualizar</button>
+  </div>
+
+  <!-- Install Modal -->
+  <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="install-modal-title" class="modal-title">Instalar no Celular</h3>
+        <button class="modal-close" type="button" data-close-modal="install-modal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="stack" style="gap:10px;">
+        <div id="native-install-box" class="modal-box hidden" style="border-color:var(--border-strong);background:var(--accent-soft);">
+          <h4>Pronto para instalar</h4>
+          <p style="margin:4px 0 10px;">Seu navegador suporta instalação direta em 1 toque.</p>
+          <button id="btn-native-install" class="btn btn-primary btn-block" style="height:42px;font-size:13px;" type="button">Instalar Full Body Casa</button>
+        </div>
+        <div class="modal-box">
+          <h4>Android (Chrome / Edge)</h4>
+          <p style="margin:4px 0 0;">Toque no menu <strong>⋮</strong> no canto superior direito e escolha <span class="hl">"Instalar app"</span> ou <span class="hl">"Adicionar à tela inicial"</span>.</p>
+        </div>
+        <div class="modal-box">
+          <h4>iPhone (Safari)</h4>
+          <p style="margin:4px 0 0;">Toque em <strong>Compartilhar</strong> (ícone de quadrado com seta para cima) e depois em <span class="hl">"Adicionar à Tela de Início"</span>.</p>
+        </div>
+        <div class="pwa-badge-list">
+          <span class="pwa-badge">100% offline</span>
+          <span class="pwa-badge">Sem anúncios</span>
+          <span class="pwa-badge">Dados no aparelho</span>
+          <span class="pwa-badge">Gongo + vibração</span>
+        </div>
+      </div>
+      <div class="modal-actions single">
+        <button class="btn btn-secondary" type="button" data-close-modal="install-modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise Editor Modal -->
+  <div id="exercise-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exercise-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="exercise-modal-title" class="modal-title">Novo exercício</h3>
+        <button class="modal-close" type="button" data-close-modal="exercise-modal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="exercise-form" class="editor-form" autocomplete="off">
+        <input type="hidden" id="ex-form-id" />
+        <input type="hidden" id="ex-form-tab" />
+
+        <div class="form-field">
+          <label for="ex-form-name">Nome do exercício *</label>
+          <input id="ex-form-name" class="text-input" type="text" maxlength="60" placeholder="ex: Elevação Lateral" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="ex-form-equipment">Equipamento</label>
+            <input id="ex-form-equipment" class="text-input" type="text" maxlength="40" placeholder="ex: Anilhas" />
+          </div>
+          <div class="form-field">
+            <label for="ex-form-muscle">Grupo muscular</label>
+            <input id="ex-form-muscle" class="text-input" type="text" maxlength="30" placeholder="ex: Ombros" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-field">
+            <label for="ex-form-sets">Séries</label>
+            <input id="ex-form-sets" class="text-input tabular" type="number" min="1" max="10" value="3" required />
+          </div>
+          <div class="form-field">
+            <label for="ex-form-reps">Reps / tempo</label>
+            <input id="ex-form-reps" class="text-input" type="text" maxlength="24" placeholder="10–12 reps" value="10–12 reps" />
+          </div>
+          <div class="form-field">
+            <label for="ex-form-rest">Descanso (s)</label>
+            <input id="ex-form-rest" class="text-input tabular" type="number" min="0" max="600" step="5" value="60" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="ex-form-type">Tipo</label>
+            <select id="ex-form-type" class="text-input">
+              <option value="weight">Com carga (kg)</option>
+              <option value="body">Peso corporal / tempo</option>
+              <option value="boxing">Saco / rounds de boxe</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ex-form-svg">Ilustração</label>
+            <select id="ex-form-svg" class="text-input"></select>
+          </div>
+        </div>
+
+        <div class="editor-preview">
+          <div id="ex-form-preview" class="ex-thumb"></div>
+          <span class="editor-preview-hint">Pré-visualização do ícone que aparece no card do treino.</span>
+        </div>
+
+        <div class="form-field">
+          <label for="ex-form-tip">Dica de execução</label>
+          <textarea id="ex-form-tip" class="ex-note-input" rows="2" maxlength="240" placeholder="ex: Mantenha postura firme e descida controlada."></textarea>
+        </div>
+
+        <div id="ex-form-edit-tools" class="editor-tools hidden">
+          <button id="ex-form-up" class="btn btn-ghost" type="button" style="height:36px;font-size:12px;">↑ Subir</button>
+          <button id="ex-form-down" class="btn btn-ghost" type="button" style="height:36px;font-size:12px;">↓ Descer</button>
+          <button id="ex-form-delete" class="btn btn-danger" type="button" style="height:36px;font-size:12px;">Excluir</button>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" type="button" data-close-modal="exercise-modal">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Salvar exercício</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal (replaces native confirm()) -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="confirm-modal-title" class="modal-title">Confirmar ação</h3>
+        <button class="modal-close" type="button" data-close-modal="confirm-modal" aria-label="Fechar">✕</button>
+      </div>
+      <p id="confirm-modal-msg" style="margin:0;font-size:13px;color:var(--text-muted);line-height:1.5;"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal="confirm-modal">Cancelar</button>
+        <button id="confirm-modal-ok" class="btn btn-danger" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
